@@ -1,6 +1,8 @@
-# Report sulla Code Coverage – RevHire WebApplication
+# Report sulla Code Coverage – RevHire WebApplication <p align="center">
+  <img src="https://codecov.io/gh/alessiagatto/-SD-RevHire_WebApplication/branch/main/graph/badge.svg"/>
 
-Questo documento descrive la configurazione di **JaCoCo** e l'analisi dei risultati di copertura dei test per **RevHire WebApplication**.
+
+Questo documento descrive la configurazione di **JaCoCo** e l'analisi dei risultati di copertura dei test per **RevHire WebApplication**. La coverage è disponibile tramite Codecov al seguente link: https://app.codecov.io/gh/alessiagatto/-SD-RevHire_WebApplication
 
 ---
 
@@ -37,6 +39,8 @@ A seguito dell'introduzione di `lombok.config` e del potenziamento mirato delle 
 - **Line Coverage (`com.RevHire.service.impl`):** superiore alla soglia minima dell'**80%**.
 - **Branch Coverage (`com.RevHire.service.impl`):** superiore alla soglia minima del **75%**.
 - **Metodi non coperti dai test:** I metodi privi di copertura residua riguardano esclusivamente metodi accessori o helper interni secondari non invocati nei flussi principali (oltre ai metodi di configurazione, controller web ed entity/DTO esclusi dal perimetro del quality gate).
+
+- **I risultati dettagliati** sono disponibili in `documentation/copertura` sia per l'analisi della **baseline**, che per quella **before** e **after** il `lombok.config`.
 
 ---
 
