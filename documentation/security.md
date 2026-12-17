@@ -10,12 +10,13 @@ Per proteggere il ciclo di sviluppo prima che codice o container raggiungano il 
 
 ### 1. Integrazione bloccante nella CI/CD Pipeline (`.github/workflows/ci.yml`)
 Anziché mantenere due workflow paralleli e indipendenti (che avrebbero consentito alla CI di completarsi positivamente e al workflow `docker-build.yml` di pubblicare su DockerHub un'immagine vulnerabile in caso di fallimento di CodeQL), i controlli di sicurezza sono stati integrati come **primo stadio obbligatorio** tramite il job `security` (`CodeQL & Dependabot Checks`) all'interno del workflow `.github/workflows/ci.yml`, vincolando il job `test` con `needs: security`. Questo job compila il progetto (`mvn clean compile -Dspring.profiles.active=test`), esegue l'analisi statica CodeQL per `java` con la suite `security-and-quality` e verifica tramite API GitHub (`gh api repos/.../dependabot/alerts`) l'assenza di alert Dependabot aperti, interrompendo immediatamente test, packaging del JAR e rilascio Docker in caso di vulnerabilità `Error`/`High` o dipendenze compromesse.
+Tale scelta è stata preferita a un workflow separato per evitare duplicazioni di esecuzione ad ogni commit su main o PR, anche se ciò comporta una leggera duplicazione di codice tra i due workflow (`ci.yml` e `codeql-analysis.yml`), giustificata dalla necessità di avere un job `security` bloccante nella CI.
 
 ### 2. Code Scanning periodico con CodeQL (`.github/workflows/codeql-analysis.yml`)
 Il workflow dedicato per il linguaggio `java` con suite `security-and-quality` (senza configurazioni custom aggiuntive) è stato configurato esclusivamente su trigger settimanale (`schedule: cron: '0 6 * * 1'`) e manuale (`workflow_dispatch`). Rimuovendo i trigger su `push` e `pull_request` (già coperti dal job `security` nella CI) si evitano esecuzioni duplicate ad ogni commit, garantendo al contempo una scansione periodica con le regole CodeQL aggiornate da GitHub anche nei periodi privi di nuovi push.
 
-### 3. Gestione delle dipendenze con Dependabot (`.github/dependabot.yml`)
-Il monitoraggio dell'ecosistema `maven` (`/`) è configurato con pianificazione settimanale (`interval: "weekly"`), con limite massimo di `10` Pull Request concorrenti (`open-pull-requests-limit: 10`), prefisso `deps:`, assignee l'owner del repo e reviewer i membri del team. La cadenza `weekly` anziché `daily` evita una frammentazione eccessiva di PR automatiche sulle librerie del `pom.xml`.
+### 3. Gestione delle dipendenze con Dependabot (`.github/dependabot.yml` e `.github/workflows/dependabot-alerts.yml`)
+Il monitoraggio dell'ecosistema `maven` (`/`) è configurato con pianificazione settimanale (`interval: "weekly"`), con limite massimo di `10` Pull Request concorrenti (`open-pull-requests-limit: 10`), prefisso `deps:`, assignee l'owner del repo e reviewer i membri del team. La cadenza `weekly` anziché `daily` evita una frammentazione eccessiva di PR automatiche sulle librerie del `pom.xml`. È inoltre disponibile un workflow dedicato on-demand (`.github/workflows/dependabot-alerts.yml`, trigger `workflow_dispatch`) per eseguire in qualsiasi momento il check bloccante degli alert Dependabot aperti tramite API GitHub.
 
 ### 4. Secret Scanning & Push Protection
 Abilitati nativamente in *Settings > Code security and analysis* senza custom pattern aggiuntivi (poiché lo stack utilizza formati standard), questi controlli sono affiancati dall'esclusione del file locale `.env` tramite `.gitignore` e dalla cifratura delle credenziali CI/CD (`DOCKER_USERNAME`, `DOCKER_PASSWORD`, `CODECOV_TOKEN`) nei *GitHub Actions Secrets*. In questo modo la *Push Protection* blocca a monte qualsiasi `git push` contenente token o password, impedendone l'esposizione nella cronologia Git.
@@ -50,4 +51,4 @@ I report aggiornati sono consultabili direttamente nell'interfaccia GitHub del r
 
 ## 4. Security Policy
 
-La **Security Policy** completa del repository è definita e consultabile nella sezione dedicata di GitHub (**tab `Security` > `Policy`**).
+La **Security Policy** completa del repository (`.github/SECURITY.md`) è definita e consultabile nella sezione dedicata di GitHub (**tab `Security` > `Policy`**).
